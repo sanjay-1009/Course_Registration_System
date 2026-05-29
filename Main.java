@@ -16,21 +16,13 @@ class Main {
                 "\n===== Course Registration System ====="
             );
 
-            System.out.println(
-                "1. View Courses"
-            );
-
-            System.out.println(
-                "2. Register Course"
-            );
-
-            System.out.println(
-                "3. Add Seats"
-            );
-
-            System.out.println(
-                "4. Exit"
-            );
+            System.out.println("1. View Courses");
+            System.out.println("2. Register Course");
+            System.out.println("3. Add Seats");
+            System.out.println("4. Delete Seats");
+            System.out.println("5. Add New Course");
+            System.out.println("6. Delete Course");
+            System.out.println("7. Exit");
 
             System.out.print(
                 "Enter Choice : "
@@ -38,7 +30,7 @@ class Main {
 
             choice = sc.nextInt();
 
-            switch (choice) {
+            switch(choice) {
 
                 case 1:
 
@@ -52,16 +44,9 @@ class Main {
                         "Enter Course ID : "
                     );
 
-                    int registerId =
-                        sc.nextInt();
+                    int regId = sc.nextInt();
 
-                    dao.registerCourse(
-                        registerId
-                    );
-
-                    System.out.println(
-                        "\nUpdated Courses:"
-                    );
+                    dao.registerCourse(regId);
 
                     dao.viewCourses();
 
@@ -73,30 +58,90 @@ class Main {
                         "Enter Course ID : "
                     );
 
-                    int courseId =
-                        sc.nextInt();
+                    int addId = sc.nextInt();
 
                     System.out.print(
                         "Enter Seats To Add : "
                     );
 
-                    int seats =
-                        sc.nextInt();
+                    int addSeats = sc.nextInt();
 
-                    dao.addSeats(
-                        courseId,
-                        seats
-                    );
-
-                    System.out.println(
-                        "\nUpdated Courses:"
-                    );
+                    dao.addSeats(addId, addSeats);
 
                     dao.viewCourses();
 
                     break;
 
                 case 4:
+
+                    System.out.print(
+                        "Enter Course ID : "
+                    );
+
+                    int delSeatId = sc.nextInt();
+
+                    System.out.print(
+                        "Enter Seats To Delete : "
+                    );
+
+                    int delSeats = sc.nextInt();
+
+                    dao.deleteSeats(
+                        delSeatId,
+                        delSeats
+                    );
+
+                    dao.viewCourses();
+
+                    break;
+
+                case 5:
+
+                    System.out.print(
+                        "Enter Course ID : "
+                    );
+
+                    int newId = sc.nextInt();
+
+                    sc.nextLine();
+
+                    System.out.print(
+                        "Enter Course Name : "
+                    );
+
+                    String name = sc.nextLine();
+
+                    System.out.print(
+                        "Enter Seats : "
+                    );
+
+                    int seats = sc.nextInt();
+
+                    dao.addCourse(
+                        newId,
+                        name,
+                        seats
+                    );
+
+                    dao.viewCourses();
+
+                    break;
+
+                case 6:
+
+                    System.out.print(
+                        "Enter Course ID : "
+                    );
+
+                    int deleteId = sc.nextInt();
+
+                    dao.deleteCourse(deleteId);
+
+                    dao.viewCourses();
+
+                    break;
+
+                case 7:
 
                     System.out.println(
                         "Thank You!"
@@ -111,7 +156,7 @@ class Main {
                     );
             }
 
-        } while (choice != 4);
+        } while(choice != 7);
 
         sc.close();
     }

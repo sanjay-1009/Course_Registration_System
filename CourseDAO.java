@@ -2,7 +2,7 @@ import java.sql.*;
 
 class CourseDAO {
 
-    // View all courses
+    // View Courses
     public void viewCourses() {
 
         try {
@@ -23,131 +23,244 @@ class CourseDAO {
 
             while (rs.next()) {
 
-                int id = rs.getInt("course_id");
-
-                String name =
-                    rs.getString("course_name");
-
-                int seats =
-                    rs.getInt("seats_available");
-
                 System.out.println(
-                    id + "\t\t" +
-                    name + "\t\t" +
-                    seats
+                    rs.getInt("course_id") + "\t\t" +
+                    rs.getString("course_name") + "\t\t" +
+                    rs.getInt("seats_available")
                 );
             }
 
             con.close();
 
-        } catch (Exception e) {
+        } catch(Exception e) {
 
-            System.out.println("Error : " + e);
+            System.out.println(e);
         }
     }
 
-    // Register for course
+    // Register Course
     public void registerCourse(int courseId) {
 
         try {
 
             Connection con = DBConnection.getConnection();
 
-            // Check seats
-            String checkQuery =
-                "SELECT seats_available " +
-                "FROM courses " +
-                "WHERE course_id = ?";
+            String query =
+                "UPDATE courses " +
+                "SET seats_available = seats_available - 1 " +
+                "WHERE course_id = ? AND seats_available > 0";
 
-            PreparedStatement checkPs =
-                con.prepareStatement(checkQuery);
+            PreparedStatement ps =
+                con.prepareStatement(query);
 
-            checkPs.setInt(1, courseId);
+            ps.setInt(1, courseId);
 
-            ResultSet rs =
-                checkPs.executeQuery();
+            int rows = ps.executeUpdate();
 
-            if (rs.next()) {
+            if(rows > 0) {
 
-                int seats =
-                    rs.getInt("seats_available");
-
-                // Seats available
-                if (seats > 0) {
-
-                    String updateQuery =
-                        "UPDATE courses " +
-                        "SET seats_available = " +
-                        "seats_available - 1 " +
-                        "WHERE course_id = ?";
-
-                    PreparedStatement updatePs =
-                        con.prepareStatement(updateQuery);
-
-                    updatePs.setInt(1, courseId);
-
-                    int rows =
-                        updatePs.executeUpdate();
-
-                    if (rows > 0) {
-
-                        System.out.println(
-                            "Registration Successful!"
-                        );
-                    }
-
-                } else {
-
-                    System.out.println(
-                        "No seats available."
-                    );
-                }
+                System.out.println(
+                    "Registration Successful!"
+                );
 
             } else {
 
                 System.out.println(
-                    "Invalid Course ID."
+                    "No seats available or Invalid Course ID"
                 );
             }
 
             con.close();
 
-        } catch (Exception e) {
+        } catch(Exception e) {
 
-            System.out.println("Error : " + e);
+            System.out.println(e);
         }
     }
 
-    // Add seats using stored procedure
-    public void addSeats(
-        int courseId,
-        int seatsToAdd
-    ) {
+    // Add Seats
+    public void addSeats(int courseId, int seatsToAdd) {
 
         try {
 
             Connection con = DBConnection.getConnection();
 
-            CallableStatement cs =
-                con.prepareCall(
-                    "{CALL AddSeats(?, ?)}"
+            String query =
+                "UPDATE courses " +
+                "SET seats_available = seats_available + ? " +
+                "WHERE course_id = ?";
+
+            PreparedStatement ps =
+                con.prepareStatement(query);
+
+            ps.setInt(1, seatsToAdd);
+            ps.setInt(2, courseId);
+
+            int rows = ps.executeUpdate();
+
+            if(rows > 0) {
+
+                System.out.println(
+                    "Seats Added Successfully!"
                 );
 
-            cs.setInt(1, courseId);
+            } else {
 
-            cs.setInt(2, seatsToAdd);
-
-            cs.executeUpdate();
-
-            System.out.println(
-                "Seats Added Successfully!"
-            );
+                System.out.println(
+                    "Invalid Course ID"
+                );
+            }
 
             con.close();
 
-        } catch (Exception e) {
+        } catch(Exception e) {
 
-            System.out.println("Error : " + e);
+            System.out.println(e);
+        }
+    }
+
+    // Delete Seats
+    public void deleteSeats(int courseId, int seatsToDelete) {
+
+        try {
+
+            Connection con = DBConnection.getConnection();
+
+            String query =
+                "UPDATE courses " +
+                "SET seats_available = seats_available - ? " +
+                "WHERE course_id = ? " +
+                "AND seats_available >= ?";
+
+            PreparedStatement ps =
+                con.prepareStatement(query);
+
+            ps.setInt(1, seatsToDelete);
+            ps.setInt(2, courseId);
+            ps.setInt(3, seatsToDelete);
+
+            int rows = ps.executeUpdate();
+
+            if(rows > 0) {
+
+                System.out.println(
+                    "Seats Deleted Successfully!"
+                );
+
+            } else {
+
+                System.out.println(
+                    "Not enough seats or Invalid Course ID"
+                );
+            }
+
+            con.close();
+
+        } catch(Exception e) {
+
+            System.out.println(e);
+        }
+    }
+
+    // Add New Course
+    // Add New Course
+public void addCourse(
+    int courseId,
+    String courseName,
+    int seats
+) {
+
+    try {
+
+        Connection con = DBConnection.getConnection();
+
+        // Check if Course ID already exists
+        String checkQuery =
+            "SELECT * FROM courses WHERE course_id = ?";
+
+        PreparedStatement checkPs =
+            con.prepareStatement(checkQuery);
+
+        checkPs.setInt(1, courseId);
+
+        ResultSet rs =
+            checkPs.executeQuery();
+
+        // If Course ID exists
+        if(rs.next()) {
+
+            System.out.println(
+                "Course ID Already Exists!"
+            );
+
+        } else {
+
+            // Insert new course
+            String insertQuery =
+                "INSERT INTO courses VALUES (?, ?, ?)";
+
+            PreparedStatement insertPs =
+                con.prepareStatement(insertQuery);
+
+            insertPs.setInt(1, courseId);
+
+            insertPs.setString(2, courseName);
+
+            insertPs.setInt(3, seats);
+
+            int rows =
+                insertPs.executeUpdate();
+
+            if(rows > 0) {
+
+                System.out.println(
+                    "Course Added Successfully!"
+                );
+            }
+        }
+
+        con.close();
+
+    } catch(Exception e) {
+
+        System.out.println(e);
+    }
+}
+    // Delete Course
+    public void deleteCourse(int courseId) {
+
+        try {
+
+            Connection con = DBConnection.getConnection();
+
+            String query =
+                "DELETE FROM courses WHERE course_id = ?";
+
+            PreparedStatement ps =
+                con.prepareStatement(query);
+
+            ps.setInt(1, courseId);
+
+            int rows = ps.executeUpdate();
+
+            if(rows > 0) {
+
+                System.out.println(
+                    "Course Deleted Successfully!"
+                );
+
+            } else {
+
+                System.out.println(
+                    "Invalid Course ID"
+                );
+            }
+
+            con.close();
+
+        } catch(Exception e) {
+
+            System.out.println(e);
         }
     }
 }
