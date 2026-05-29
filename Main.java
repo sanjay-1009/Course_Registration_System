@@ -4,53 +4,114 @@ class Main {
 
     public static void main(String[] args) {
 
-        // Create courses
-        Course[] courses = {
-            new Course(101, "Java", 3),
-            new Course(102, "Python", 2),
-            new Course(103, "Web Development", 1)
-        };
-
-        // MVC objects
-        CourseView view = new CourseView();
-        CourseController controller = new CourseController(courses, view);
-
         Scanner sc = new Scanner(System.in);
+
+        CourseDAO dao = new CourseDAO();
 
         int choice;
 
         do {
 
-            System.out.println("\n===== Course Registration System =====");
-            System.out.println("1. View Courses");
-            System.out.println("2. Register Course");
-            System.out.println("3. Exit");
-            System.out.print("Enter choice: ");
+            System.out.println(
+                "\n===== Course Registration System ====="
+            );
+
+            System.out.println(
+                "1. View Courses"
+            );
+
+            System.out.println(
+                "2. Register Course"
+            );
+
+            System.out.println(
+                "3. Add Seats"
+            );
+
+            System.out.println(
+                "4. Exit"
+            );
+
+            System.out.print(
+                "Enter Choice : "
+            );
 
             choice = sc.nextInt();
 
             switch (choice) {
 
                 case 1:
-                    controller.showCourses();
+
+                    dao.viewCourses();
+
                     break;
 
                 case 2:
-                    System.out.print("Enter Course ID: ");
-                    int id = sc.nextInt();
 
-                    controller.registerCourse(id);
+                    System.out.print(
+                        "Enter Course ID : "
+                    );
+
+                    int registerId =
+                        sc.nextInt();
+
+                    dao.registerCourse(
+                        registerId
+                    );
+
+                    System.out.println(
+                        "\nUpdated Courses:"
+                    );
+
+                    dao.viewCourses();
+
                     break;
 
                 case 3:
-                    System.out.println("Thank You!");
+
+                    System.out.print(
+                        "Enter Course ID : "
+                    );
+
+                    int courseId =
+                        sc.nextInt();
+
+                    System.out.print(
+                        "Enter Seats To Add : "
+                    );
+
+                    int seats =
+                        sc.nextInt();
+
+                    dao.addSeats(
+                        courseId,
+                        seats
+                    );
+
+                    System.out.println(
+                        "\nUpdated Courses:"
+                    );
+
+                    dao.viewCourses();
+
+                    break;
+
+                case 4:
+
+                    System.out.println(
+                        "Thank You!"
+                    );
+
                     break;
 
                 default:
-                    System.out.println("Invalid Choice");
+
+                    System.out.println(
+                        "Invalid Choice"
+                    );
             }
 
-        } while (choice != 3);
+        } while (choice != 4);
 
         sc.close();
     }

@@ -9,6 +9,7 @@ class DBConnection {
 
         try {
 
+            // MySQL Connection
             con = DriverManager.getConnection(
                 "jdbc:mysql://localhost:3306/course_db",
                 "root",
@@ -16,7 +17,8 @@ class DBConnection {
             );
 
         } catch (Exception e) {
-            System.out.println(e);
+
+            System.out.println("Database Connection Error : " + e);
         }
 
         return con;
